@@ -1,0 +1,9 @@
+comparator,threshold,mean_delta,median_delta,wins,losses,ties
+Time-Guided,99,-360,-750,3,2,0
+Time-Guided,95,-280,-550,3,2,0
+Constant-1,99,-1170,-1450,4,1,0
+Constant-1,95,-1060,-1300,4,1,0
+Constant-5,99,6380,5100,0,5,0
+Constant-5,95,6260,4950,0,5,0
+Norm-Guided,99,-520,-50,3,0,2
+Norm-Guided,95,-500,-50,4,1,0

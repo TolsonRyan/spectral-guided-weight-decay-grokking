@@ -1,0 +1,29 @@
+{
+  "utc": "2026-12-15T00:19:38.837783+00:00",
+  "fixed_times": [
+    250,
+    4300,
+    4500,
+    7000
+  ],
+  "selection": [
+    "max confirmed G99 and final accuracy >= 0.99 count",
+    "min mean T99 with missing G cost 20000",
+    "earlier time"
+  ],
+  "sources": {
+    "alignment.py": "b93f37f7ec93b188bbe65fe321eb308004edcdedb6704b41ea165789aefac6b0",
+    "configs/round1.json": "1cdcd0a025b1936caa8812e5c3562e03eb01d6c5416dda0d9c12e3d4034d8a53",
+    "evaluate.py": "4a21eb46cec2ae453d5a25deb2d621f4e7828900c78c69e4808ab05f84e21f08",
+    "model.py": "3fb907e64447ae631f886ab1a673241007bbb3828b885df7183211e33ac31943",
+    "requirements.txt": "67147f69800af02ea93d18cb5ae59049a2c245ce93acb0e798fd0c12b30f7ecf",
+    "round3/configs/dev.json": "605e2b35a4b4f54755c9c275d7a3dbaf4b1a49ee7cc779da216f10243a6eb3e5",
+    "round3/design.py": "b08072540761fbfc79f89a8fbe47d18a420ba0aa67379f0cd62b589a41a2a6a8",
+    "round3/historical.json": "f326c7d1f7137511a0d8f10871dee0e5968ce8134f2ee6ea70524b1431963a8b",
+    "round3/runner.py": "3131d242650e436c819124576493717d289466c41586b4d5cceed9728e1a81ed",
+    "round3/schedule.py": "a2d0ae7e45f5d8d622cac68af951113733ab3758f02e37c9d505cff0989b0a86",
+    "round3/test_round3.py": "b09b47017027c5d9eb18b6d03b4c6cd72a7314d269d56a71ea79740ba0778f11",
+    "test_model.py": "b7517f1db795d92a0d891b9769c8443a94b3304768ac0fc22a44473fd0861844",
+    "train.py": "d3a5fb708b70d919101a56a0adaf0d2f524ccefea9d77c3bd6926c902f336642"
+  }
+}

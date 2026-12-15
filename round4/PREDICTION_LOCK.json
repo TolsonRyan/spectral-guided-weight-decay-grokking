@@ -1,0 +1,188 @@
+{
+  "utc": "2026-12-15T02:52:49.527404+00:00",
+  "params": {
+    "1": {
+      "dev": [
+        {
+          "seed": 0,
+          "G": 10000,
+          "signals": {
+            "clock": 0,
+            "q30": 5050,
+            "q40": 7000,
+            "norm": 6450
+          },
+          "path": "runs/round1/s0_wd1",
+          "values": {
+            "2100": {
+              "map_top5": 0.2057551165315497,
+              "norm": 54.3987780265444
+            },
+            "4200": {
+              "map_top5": 0.27475715742153084,
+              "norm": 51.67169781871649
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "G": 6300,
+          "signals": {
+            "clock": 0,
+            "q30": 2950,
+            "q40": 4300,
+            "norm": 4650
+          },
+          "path": "runs/round1/s1_wd1",
+          "values": {
+            "2100": {
+              "map_top5": 0.26322944448263275,
+              "norm": 54.096076549477
+            },
+            "4200": {
+              "map_top5": 0.40284785000963963,
+              "norm": 50.624387534875424
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "G": 6500,
+          "signals": {
+            "clock": 0,
+            "q30": 3150,
+            "q40": 4500,
+            "norm": 4650
+          },
+          "path": "runs/round1/s2_wd1",
+          "values": {
+            "2100": {
+              "map_top5": 0.25192625683886516,
+              "norm": 53.95287385910272
+            },
+            "4200": {
+              "map_top5": 0.3847835835227674,
+              "norm": 50.49784378131902
+            }
+          }
+        }
+      ],
+      "landmarks": [
+        2100,
+        4200
+      ],
+      "remaining": {
+        "clock": 7600.0,
+        "q30": 3883.3333333333335,
+        "q40": 2333.3333333333335,
+        "norm": 2350.0
+      }
+    },
+    "5": {
+      "dev": [
+        {
+          "seed": 0,
+          "G": 2900,
+          "signals": {
+            "clock": 0,
+            "q30": 800,
+            "q40": 2150,
+            "norm": 350
+          },
+          "path": "round2/runs/boundary/s0_wd5",
+          "values": {
+            "250": {
+              "map_top5": 0.1912797543899145,
+              "norm": 48.973446248962304
+            },
+            "500": {
+              "map_top5": 0.259616075072455,
+              "norm": 49.361402894398424
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "G": 850,
+          "signals": {
+            "clock": 0,
+            "q30": 450,
+            "q40": 600,
+            "norm": 350
+          },
+          "path": "round2/runs/boundary/s1_wd5",
+          "values": {
+            "250": {
+              "map_top5": 0.24421520548010195,
+              "norm": 48.48935228641697
+            },
+            "500": {
+              "map_top5": 0.44885272409666244,
+              "norm": 48.2685764110565
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "G": 800,
+          "signals": {
+            "clock": 0,
+            "q30": 450,
+            "q40": 550,
+            "norm": 350
+          },
+          "path": "round2/runs/boundary/s2_wd5",
+          "values": {
+            "250": {
+              "map_top5": 0.2563070540421082,
+              "norm": 49.35539810664711
+            },
+            "500": {
+              "map_top5": 0.45899242613185687,
+              "norm": 48.842535373573206
+            }
+          }
+        }
+      ],
+      "landmarks": [
+        250,
+        500
+      ],
+      "remaining": {
+        "clock": 1516.6666666666667,
+        "q30": 950.0,
+        "q40": 416.6666666666667,
+        "norm": 1166.6666666666667
+      }
+    }
+  },
+  "sources": {
+    "round2/runs/boundary/s0_wd5/metrics.csv": "5e6cec9245dacf7d5ac876fd7c11ee5d9943750e82e9546293a1dac9a3ab22fd",
+    "round2/runs/boundary/s1_wd5/metrics.csv": "2bd3514ce34425bb77b6db104a48afb75d4e662e2ad59a566aa13d50069fc20d",
+    "round2/runs/boundary/s2_wd5/metrics.csv": "98c0e4a75a9e3589f056581880ba8af5cf605d08b21dacda0ebdcd9bbf8c0103",
+    "round2/summary.csv": "084951865af2460c948b387b6267fab2ca474034b82a8533a5e9dcdab863592e",
+    "round4/common.py": "b4d64e17f3406f1c40cdea18aeecd3b64eb5336e010ce2647311570fc1b6f8ce",
+    "round4/predict.py": "d4dc2d5705fabdc046777b1a446aaab32402a66f5b869ea9b6450260a79cbc17",
+    "runs/round1/s0_wd1/metrics.csv": "9a2a895fc583216523398030aab670d392455cddafcbaad482343577c049b8a6",
+    "runs/round1/s1_wd1/metrics.csv": "00d486a70bcd6f1c3723d76d2b2adbaebd23f7514d919e96beafd7dfe010566a",
+    "runs/round1/s2_wd1/metrics.csv": "ac0290d56e43bcf04b7dd5aa8f9bae9366a8de88a67c018da4a8281929bcf11d"
+  },
+  "grid": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20
+  ],
+  "match": "first recorded S >= target, earliest on plateau, no interpolation",
+  "scope": "post hoc, R3 Constant-1/5 seeds 10-14, no feedback",
+  "target": "first of 3 val_acc >= .99, every 50. Report signed error prediction minus G, MAE, coverage and G minus confirmation",
+  "signal": "clock at zero or third consecutive threshold observation. q30/q40 current W_L top5 >= .30/.40. norm <=50 with train acc >=.99 from step 250",
+  "estimate": "confirmation + WD-specific mean positive dev lead. No event forecast if missing/no calibration. Late or tied signals excluded from valid MAE. No replacement of G",
+  "landmark": "1/3,2/3 earliest dev G floor to 50. Compare before G only. If no forecast, use WD clock mean. Floor predictions at landmark. Also nearest current feature dev G (lowest seed breaks ties)."
+}

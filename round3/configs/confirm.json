@@ -1,0 +1,155 @@
+{
+  "stage": "confirm",
+  "base": {
+    "p": 113,
+    "width": 128,
+    "heads": 4,
+    "hidden": 512,
+    "split_seed": 0,
+    "train_fraction": 0.3,
+    "test_fraction": 0.2,
+    "lr": 0.001,
+    "betas": [
+      0.9,
+      0.98
+    ],
+    "eps": 1e-08,
+    "warmup": 10,
+    "steps": 20000,
+    "eval_every": 50,
+    "save_every": 1000,
+    "train_threshold": 0.99,
+    "val_threshold": 0.99,
+    "consecutive": 3,
+    "low_val": 0.1,
+    "plateau_steps": 500,
+    "min_delay": 1000
+  },
+  "runs": [
+    {
+      "seed": 10,
+      "arm": "Constant-1",
+      "time_step": null
+    },
+    {
+      "seed": 10,
+      "arm": "Constant-5",
+      "time_step": null
+    },
+    {
+      "seed": 10,
+      "arm": "Time-Guided",
+      "time_step": 250
+    },
+    {
+      "seed": 10,
+      "arm": "Norm-Guided",
+      "time_step": null
+    },
+    {
+      "seed": 10,
+      "arm": "SGWD",
+      "time_step": null
+    },
+    {
+      "seed": 11,
+      "arm": "Constant-5",
+      "time_step": null
+    },
+    {
+      "seed": 11,
+      "arm": "Time-Guided",
+      "time_step": 250
+    },
+    {
+      "seed": 11,
+      "arm": "Norm-Guided",
+      "time_step": null
+    },
+    {
+      "seed": 11,
+      "arm": "SGWD",
+      "time_step": null
+    },
+    {
+      "seed": 11,
+      "arm": "Constant-1",
+      "time_step": null
+    },
+    {
+      "seed": 12,
+      "arm": "Time-Guided",
+      "time_step": 250
+    },
+    {
+      "seed": 12,
+      "arm": "Norm-Guided",
+      "time_step": null
+    },
+    {
+      "seed": 12,
+      "arm": "SGWD",
+      "time_step": null
+    },
+    {
+      "seed": 12,
+      "arm": "Constant-1",
+      "time_step": null
+    },
+    {
+      "seed": 12,
+      "arm": "Constant-5",
+      "time_step": null
+    },
+    {
+      "seed": 13,
+      "arm": "Norm-Guided",
+      "time_step": null
+    },
+    {
+      "seed": 13,
+      "arm": "SGWD",
+      "time_step": null
+    },
+    {
+      "seed": 13,
+      "arm": "Constant-1",
+      "time_step": null
+    },
+    {
+      "seed": 13,
+      "arm": "Constant-5",
+      "time_step": null
+    },
+    {
+      "seed": 13,
+      "arm": "Time-Guided",
+      "time_step": 250
+    },
+    {
+      "seed": 14,
+      "arm": "SGWD",
+      "time_step": null
+    },
+    {
+      "seed": 14,
+      "arm": "Constant-1",
+      "time_step": null
+    },
+    {
+      "seed": 14,
+      "arm": "Constant-5",
+      "time_step": null
+    },
+    {
+      "seed": 14,
+      "arm": "Time-Guided",
+      "time_step": 250
+    },
+    {
+      "seed": 14,
+      "arm": "Norm-Guided",
+      "time_step": null
+    }
+  ]
+}

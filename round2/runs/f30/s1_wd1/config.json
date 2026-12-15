@@ -1,0 +1,27 @@
+{
+  "p": 113,
+  "width": 128,
+  "heads": 4,
+  "hidden": 512,
+  "split_seed": 0,
+  "train_fraction": 0.3,
+  "test_fraction": 0.2,
+  "lr": 0.001,
+  "betas": [
+    0.9,
+    0.98
+  ],
+  "eps": 1e-08,
+  "warmup": 10,
+  "steps": 20000,
+  "eval_every": 50,
+  "save_every": 1000,
+  "train_threshold": 0.99,
+  "val_threshold": 0.99,
+  "consecutive": 3,
+  "low_val": 0.1,
+  "plateau_steps": 500,
+  "min_delay": 1000,
+  "seed": 1,
+  "wd": 1
+}

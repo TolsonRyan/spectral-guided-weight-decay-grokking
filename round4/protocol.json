@@ -1,0 +1,7 @@
+{
+ "cohort":"All 25 R3 confirm step_020000 checkpoints in archived order. Seeds 10 through 14 crossed with Constant-1, Constant-5, Time-Guided, Norm-Guided and SGWD. No selection.",
+ "data":"All 2553 held-out ordered pairs in split.json test order, p=113, labels (a+b)%113. No exclusions or stratification.",
+ "inference":"Exactly one CPU FP32 full-batch forward per model, eval mode, no gradients, no training or test-time adaptation. Argmax (first on ties) over all 114 logits including equals. FP64 natural-log cross entropy, no smoothing.",
+ "statistics":"Per-model count, accuracy, mean CE, test minus archived final validation accuracy and CE. For each strategy report unweighted mean, sample SD (n-1), minimum across five seeds. Report zero failures as observed, no significance test.",
+ "use":"Report only. No updates to selection, conclusions or speed. G is a validation event. No held-out arrival inference. No new experiments. Retain raw logits for offline recomputation."
+}

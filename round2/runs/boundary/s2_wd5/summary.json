@@ -1,0 +1,26 @@
+{
+  "memory": 250,
+  "generalization": 800,
+  "delay": 550,
+  "plateau": false,
+  "grokking": false,
+  "validation_censored": false,
+  "final": {
+    "step": 20000,
+    "samples": 76600000,
+    "train_loss": 9.062673067466591e-07,
+    "train_acc": 1.0,
+    "val_loss": 2.6015090114082527e-06,
+    "val_acc": 1.0,
+    "norm": 30.4019981932212,
+    "norm_sq": 924.281494140625,
+    "embed_top5": 0.9696039237805868,
+    "map_top5": 0.9923041766130862,
+    "lr_used": 0.001,
+    "shrink_log": 100.22324676229596,
+    "seconds": 93.74619350000285
+  },
+  "seconds": 93.76229420000163,
+  "peak_alloc_mib": 131.4345703125,
+  "peak_reserved_mib": 158.0
+}

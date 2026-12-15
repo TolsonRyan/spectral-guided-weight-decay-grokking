@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-15T02:59:42.239818+00:00",
+  "forwards": 25,
+  "sources": {
+    "round4/evidence.npz": "d477acf3009f8b261204864fd0dc3056aa38042b223eda69b6437fca18f4a40c",
+    "round4/opened.json": "36ae0e4ad0bd288b5e7008ddb2b1f6a5b5ef55d36a30986c1680a0801c6d5b0f",
+    "round4/test_models.csv": "710403ef30008c8bb70f813d651fa9bd413c2905a7c8c105a98ccb4ed95fc9a7",
+    "round4/test_strategies.csv": "fc0eafa8ff7b0009a327f4b1825db28350cc29b26f80fcf13059bb0765f1c361"
+  }
+}

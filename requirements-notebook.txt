@@ -1,0 +1,6 @@
+# Tested with Python 3.11
+numpy==1.25.1
+matplotlib==3.7.2
+nbformat==5.9.2
+nbclient==0.8.0
+ipykernel==6.25.2

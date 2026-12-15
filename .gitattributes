@@ -1,0 +1,7 @@
+# Exact archived byte streams are covered by SHA-256 manifests.
+* -text
+*.pt binary
+*.npz binary
+*.npy binary
+*.png binary
+*.pdf binary

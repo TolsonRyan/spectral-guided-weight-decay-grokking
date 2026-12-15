@@ -1,0 +1,21 @@
+test_criteria (test_model.Checks.test_criteria) ... ok
+test_data (test_model.Checks.test_data) ... ok
+test_known_frequencies (test_model.Checks.test_known_frequencies) ... ok
+test_model_and_gradients (test_model.Checks.test_model_and_gradients) ... ok
+test_balanced_shared_diagnostics (round3.test_round3.Checks.test_balanced_shared_diagnostics) ... ok
+test_cutoff (round3.test_round3.Checks.test_cutoff) ... ok
+test_isolation_and_sampling (round3.test_round3.Checks.test_isolation_and_sampling) ... ok
+test_multiplicative_equivalence (round3.test_round3.Checks.test_multiplicative_equivalence) ... ok
+test_norm (round3.test_round3.Checks.test_norm) ... ok
+test_selection (round3.test_round3.Checks.test_selection) ... ok
+test_spectrum_both_windows (round3.test_round3.Checks.test_spectrum_both_windows) ... ok
+test_time_blind_and_edges (round3.test_round3.Checks.test_time_blind_and_edges) ... ok
+test_unchanged_moments (round3.test_round3.Checks.test_unchanged_moments) ... ok
+test_first_not_confirmed (round3.test_metrics.Statistics.test_first_not_confirmed) ... ok
+test_paired_sign_and_omission (round3.test_metrics.Statistics.test_paired_sign_and_omission) ... ok
+test_replay_validation_blind (round3.test_metrics.Statistics.test_replay_validation_blind) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 2.309s
+
+OK

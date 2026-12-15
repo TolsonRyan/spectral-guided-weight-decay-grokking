@@ -1,0 +1,19 @@
+{
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "cuda": "12.8",
+  "cudnn": 91900,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "free_mib": 6960.0,
+  "total_mib": 8187.5,
+  "driver": "610.47",
+  "source": {
+    "model.py": "3fb907e64447ae631f886ab1a673241007bbb3828b885df7183211e33ac31943",
+    "train.py": "d3a5fb708b70d919101a56a0adaf0d2f524ccefea9d77c3bd6926c902f336642"
+  },
+  "start_utc": "2026-12-15T00:57:51.243585+00:00",
+  "split_sha256": "483c89ff2319eac65be0d5d25cbcde77bdb759a8715a0212db15418284e16dbd",
+  "parameters": 226816
+}

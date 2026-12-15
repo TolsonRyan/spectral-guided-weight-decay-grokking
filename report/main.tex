@@ -1,0 +1,283 @@
+% NYU Tandon course report. Unmodified AAAI 2026 template in draft mode.
+\documentclass[letterpaper]{article}
+\usepackage[draft]{aaai2026}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{caption}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage[OT1]{fontenc}
+  \let\pdfpagewidth\paperwidth
+  \let\pdfpageheight\paperheight
+  \providecommand{\pdfinfo}[1]{\special{pdf:docinfo <<#1>>}}
+\fi
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\pdfinfo{/TemplateVersion (2026.1) /Author (Sheng Tao) /Title (Spectral-Guided Weight Decay for Grokking: Predictive Signals, Controlled Interventions, and Limitations)}
+\setcounter{secnumdepth}{0}
+\newcommand{\weblink}[2]{%
+\ifXeTeX\special{pdf:bann << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (#1) >> >>}#2\special{pdf:eann}%
+\else #2\fi}
+\title{Spectral-Guided Weight Decay for Grokking: Predictive Signals, Controlled Interventions, and Limitations}
+\author{Sheng Tao}
+\affiliations{NYU Tandon School of Engineering\\Deep Learning, Fall 2026\\
+\weblink{https://github.com/TolsonRyan/spectral-guided-weight-decay-grokking}{\url{https://github.com/TolsonRyan/spectral-guided-weight-decay-grokking}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Small Transformers can memorize modular addition thousands of updates before they generalize. Can the emergence of Fourier structure tell us when to increase weight decay? Across 61 training runs, I first vary constant decay and training fraction, then compare a spectral trigger with a tuned clock and a parameter-norm trigger. All three schedules apply the same pulse and match the final multiplicative shrinkage of constant decay 1. On five new paired initializations, Spectral-Guided Weight Decay (SGWD) reaches sustained 99\% validation accuracy 360 updates earlier on average than the clock (4.41\%), winning three pairs. It uses more cumulative decay by that event in every pair. A 40\% spectral threshold helps forecast generalization under decay 1, but its advantage depends on when the forecast is made. Constant decay 5 remains the fastest tested policy by a wide margin. These results separate a useful progress measure from the more demanding claim that acting on it improves regularization efficiency.
+\end{abstract}
+
+\section{Introduction}
+At update 150 a Transformer can already classify almost every training pair correctly. In one run it needs another 9,850 updates to reach comparable accuracy on unseen pairs. During that interval, training accuracy offers little guidance about when to intervene. The gap is a particularly clear example of grokking, the delayed generalization observed on small algorithmic datasets by \citet{power}.
+
+Modular addition offers an alternative measurement. A model can represent residues as points on circles and use angle addition to predict sums. \citet{nanda} found Fourier structure in the weights and activations of a small Transformer and showed that progress can precede an abrupt change in accuracy. This suggests a control problem. If the model is beginning to form a periodic solution, stronger shrinkage might suppress memorizing components while that solution develops. But a clock could achieve much of the same effect by increasing decay early. Waiting for a signal could even cost time.
+
+I ask three questions. How do fixed weight decay (WD) and training coverage change the delay? How well does concentration of Fourier power predict the remaining time? Given the same intervention and final shrinkage, does acting on that signal beat a tuned fixed time? The distinction matters because observing a late signal shortens the forecasting horizon, while waiting for it delays the first action.
+
+Moving a fixed pulse isolates timing. Spectral feedback saves some updates on average but uses more shrinkage by arrival in every pair. Stronger constant decay saves considerably more updates.
+
+\section{Related Work}
+AdamW decouples multiplicative weight decay from adaptive gradient updates \citep{adamw}. This makes it possible to match the product of the explicit shrinkage factors while changing their order relative to gradient updates. Solutions with different norm efficiencies may compete during grokking \citep{varma}. This motivates a norm control.
+
+Dynamic decay has prior art. \citet{xie} adjust decay using gradient norms. CvAdamW monitors attention-logit variance and uses memorization gating and smoothed feedback to modulate decay on modular arithmetic \citep{pandey}. Grokfast amplifies slow components of the gradient history \citep{lee}. Here the frequency axis indexes residues within a weight matrix at one instant. I test the timing information in this measurement, making no priority claim for dynamic decay or gating.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/controls.pdf}
+\caption{Three-seed mean accuracies. A shows training and validation at WD 1 with validation at WD 0 for comparison. B varies constant WD on the same split. C varies training coverage at WD 1 on a common validation set, stopping at the last log within a shared example budget. All curves include unsuccessful runs. Events are computed per run before averaging.}
+\label{fig:controls}
+\end{figure*}
+
+\section{Experimental Setup}
+\paragraph{Task and data.}
+The input is $(a,b,{=})$ with $0\leq a,b<113$, and the label is $(a+b)\bmod 113$. I shuffle the 12,769 ordered IDs $113a+b$ once with Python's \texttt{Random(0)}. The first 3,830 pairs train the model, the next 6,386 measure validation progress and the last 2,553 are held out for a single final evaluation. Swapped pairs are distinct and may cross splits. New seeds change initialization only.
+
+\paragraph{Model.}
+Following \citet{nanda}, the model has one causal block, learned positional vectors, width 128, four 32-dimensional heads and a 512-unit ReLU MLP. Both sublayers have residual connections. Only the last query is needed because no later attention layer reads the earlier outputs. The last position can attend to itself. The MLP has two biases. There is no normalization, dropout or weight tying. The model has 226,816 trainable scalars. Independent zero-mean Gaussian matrices have standard deviation $1/\sqrt{128}$ except the readout, which uses $1/\sqrt{114}$. Biases start at zero.
+
+\paragraph{Optimization.}
+Full-batch fused AdamW uses $\beta=(0.9,0.98)$, $\epsilon=10^{-8}$, one decay group and no clipping. Update $t$, starting at 1, uses
+\[
+ \eta_t=10^{-3}\min\{(t-1)/10,1\}.
+\]
+The first call updates moments at zero learning rate. Parameters, gradients and forward passes use FP32, without mixed precision or TF32 matrix products. Cross-entropy uses FP64 over all 114 logits, including the equals token. This follows the precision choice in the authors' analysis notebook, whereas their training helper casts logits to FP32. I use 20,000 updates without early stopping, versus 40,000 in the main experiment of \citet{nanda}. They evaluated all remaining pairs together. I separate validation from testing and use a limited set of Fourier diagnostics rather than reconstructing an entire circuit.
+
+\paragraph{Events.}
+Accuracy is sampled at initialization and every 50 updates. The memory event $M$ and generalization event $G$ are the first points of three consecutive observations at or above 99\% on training and validation respectively. A crossing at $t$ can only be confirmed at $t+100$. The delay is $G-M$ when both exist. I count strict grokking only if $G-M\geq1000$ and, from $M$ through $M+500$ inclusive, training accuracy stays at least 99\% and validation accuracy at most 10\%. This operational definition excludes some rapidly generalizing runs.
+
+Unconfirmed events are right-censored. Their raw arrival and delay remain missing. For a budget-limited comparison I use $T=G$ when confirmed and $T=20{,}000$ otherwise, reporting success and final retention separately. An isolated late crossing does not count. The primary contrast is the within-seed difference $T_{\rm SGWD}-T_{\rm Time}$. Negative values favor SGWD.
+
+\section{Controlled Investigations}
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Condition & $G$ hits & Strict & Mean $T$ & Final \% \\
+\midrule
+WD 0   & 0/3 & 0/3 & 20,000 & 5.53\\
+WD 0.3 & 0/3 & 0/3 & 20,000 & 68.67\\
+WD 1   & 3/3 & 3/3 & 7,600 & 100\\
+WD 3   & 3/3 & 3/3 & 3,933 & 100\\
+WD 5   & 3/3 & 1/3 & 1,517 & 100\\
+\midrule
+20\% & 0/3 & 0/3 & 20,000 & 1.56\\
+30\% & 3/3 & 3/3 & 7,600 & 100\\
+40\% & 3/3 & 0/3 & 1,967 & 100\\
+\bottomrule
+\end{tabular}
+\caption{Development seeds 0--2. Strict counts delayed grokking. Final accuracy is the validation mean. The lower block uses WD 1 and a common validation set. A mean of 20,000 here represents three censored runs.}
+\label{tab:dev}
+\end{table}
+
+\paragraph{Fixed decay.}
+The first control varies only WD (Figure~\ref{fig:controls}, Table~\ref{tab:dev}). At WD 1 all three runs memorize at 150 and generalize at 10,000, 6,300 and 6,500. With no decay all three memorize just as early but fail to confirm generalization. At WD 0.3 the final accuracies span 10.08\% to 99.03\%. The best ends with 98.65\%, 98.86\% and 99.03\%, a concrete example of why the last point alone can mislead.
+
+I rank settings by the number of confirmed runs still above threshold at the end, then by lower mean $T$, breaking ties toward weaker decay. The plan extends the initial grid through 5 only if 3 wins at the boundary and succeeds on all three seeds. It does. WD 5 then wins the extended grid, with $G$ at 2,900, 850 and 800. Memory shifts to 250, so two delays are too short for strict grokking. The search identifies a practical baseline within the tested range and leaves open where the optimum lies.
+
+\paragraph{Training coverage.}
+At WD 1 the nested training prefixes contain 2,553, 3,830 and 5,107 pairs. All use the same 5,109 validation pairs outside the largest prefix and the held-out tail. The 30\% condition is rerun because its original validation set would include training pairs at 40\%. At 20\% all three memorize but none generalizes within budget. At 40\% all three generalize quickly without the prescribed low plateau.
+
+At 20,000 updates the three conditions consume 51.06, 76.60 and 102.14 million examples. Capping exposure at 51.06 million leaves 20,000, 13,300 and 9,950 updates at the last logged points. Success counts stay at zero, three and three. The 40\% runs reach $G$ in 5.87--13.28 million examples, compared with 24.13--38.30 million at 30\%. The ordering survives both comparisons. Coverage, batch size and repetitions still change together, and fixing exposure also changes the number of decay applications.
+
+\section{Spectral-Guided Weight Decay}
+\paragraph{Online measurement.}
+Let $U\in\mathbb R^{128\times113}$ contain the residue columns of the untied readout and $D\in\mathbb R^{128\times512}$ map hidden ReLU activations back to the residual stream. The direct mapping from those activations to residue logits is $W_L=U^\top D$. At each observation a real FFT along the residue axis gives
+\begin{align*}
+ P_k &= \sum_{j=1}^{512}\left|\sum_{r=0}^{112} W_L[r,j]
+ e^{-2\pi i kr/113}\right|^2,\\
+ q &= \frac{\sum_{k\in K}P_k}{\sum_{k=1}^{56}P_k}, \qquad
+ K=\operatorname{Top5}_{1\leq k\leq56}(P_k).
+\end{align*}
+This excludes the DC term and counts each conjugate pair once. The top five are selected anew from the current weights. Final frequencies are never supplied to the controller. Embedding concentration uses the same statistic on the transposed residue embedding.
+
+At WD 1 the development runs confirm $q\geq0.40$ at 7,000, 4,300 and 4,500, leading $G$ by 3,000, 2,000 and 2,000 steps. This makes 40\% a plausible intervention point. It is not sufficient for generalization. Two WD 0.3 runs confirm the same signal without confirming $G$.
+
+\paragraph{Five policies.}
+Constant-1 and Constant-5 keep WD at 1 and 5 respectively. Three other policies start at 1. SGWD requires both $q\geq0.40$ and training accuracy at least 99\% at each of the last three samples. Norm-Guided instead requires total parameter $\ell_2$ norm at most 50 and training accuracy at least 99\% for three samples, all at or after update 250. Time-Guided fires at a fixed update independently of model state. No policy uses validation results, future observations or cosine fits. All arms log the same diagnostics.
+
+A confirmation at $\tau\leq16{,}000$ changes the \emph{next} update. For $1\leq t-\tau\leq2000$, decay is 1.999. For $2001\leq t-\tau\leq4000$, it is zero. At all other times it is 1. Only one pulse is allowed. Missing or late confirmations leave WD at 1 throughout. AdamW moments and learning rates are uninterrupted.
+
+\paragraph{Matching multiplicative shrinkage.}
+The explicit AdamW factor at update $t$ is $1-\eta_t\lambda_t$. Define
+\[
+ S(t)=-\sum_{i=1}^{t}\log(1-\eta_i\lambda_i).
+\]
+Its cumulative product is $\exp[-S(t)]$. Every pulse occurs after warm-up, where $\eta=0.001$. Pairing one enhanced step with one zero-decay step gives
+\[
+ (1-1.999\eta)(1-0\eta)=(1-\eta)^2.
+\]
+Raising both sides to the power 2,000 gives the same explicit shrinkage over the window as constant WD 1. Across all four matched arms $S(20{,}000)=20.004503$ to six decimals. Constant-5 has $S=100.223247$ and answers a separate practical question. The identity places no equality constraint on gradient updates, intermediate norms or moment estimates.
+
+\paragraph{Choosing the clock.}
+I compare an early pulse at 250 with all three development crossing times. All 12 runs succeed and retain accuracy. In ascending time order, 250, 4,300, 4,500 and 7,000 give mean $T$ of 6,833.3, 6,950.0, 7,000.0 and 7,116.7. Maximizing retained successes, then minimizing mean $T$ and finally preferring an earlier tie selects 250.
+
+The code, selection and evaluation rules, policy parameters and confirmation configurations were locked before running seeds 10--14. All five arms share the same tensors within a seed. A cyclic Latin square places each arm once in each run position across seeds. Only new seeds enter the primary comparison.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/decay.pdf}
+\caption{Speed and shrinkage on five paired initializations. A and B subtract Time-Guided from SGWD. All five differences in cumulative decay at arrival are positive, including the three runs with earlier arrival. C shows mean validation accuracy at the first recorded crossing of each target $S$. Lines connect observations only.}
+\label{fig:decay}
+\end{figure*}
+
+\section{Paired Results}
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Seed & WD 1 & WD 5 & Time & Norm & SGWD\\
+\midrule
+10 & 8450&1950&7800&7100&7050\\
+11 & 3400&500&1600&2600&1850\\
+12 & 8450&2000&7950&7000&7000\\
+13 & 13650&1400&13450&13850&13850\\
+14 & 10950&1300&10050&11100&9300\\
+\midrule
+Mean & 8980&1430&8170&8330&7810\\
+\bottomrule
+\end{tabular}
+\caption{All confirmation arrivals $G$ in updates. Every run confirms and retains 99\% validation accuracy. The two fixed columns are constant policies.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{What does spectral timing add?}
+The early time pulse already saves 810 updates on average relative to WD 1. SGWD saves another 360 relative to Time-Guided, or $360/8170=4.41\%$ of the clock's mean (Table~\ref{tab:paired}). Its paired differences are $-750,+250,-950,+400,-750$, with median $-750$. Both arms memorize at 150 in every pair. All three scheduled policies fire on every seed. Four of five runs per matched arm and three of five at WD 5 meet the strict grokking criterion. No confirmed run drops below 99\% at a subsequent observation.
+
+Omitting seeds 10 through 14 one at a time gives mean differences of $-262.5,-512.5,-212.5,-550$ and $-262.5$ updates. At a sustained 95\% validation threshold the mean difference is $-280$, median $-550$, with three wins and two losses. These checks describe the five pairs. They provide little basis for population-level claims.
+
+Against Norm-Guided, SGWD wins three pairs and ties two. Its median advantage is just 50 updates. Seed 14 accounts for 1,800 of the 2,600 total updates saved. Constant-5 beats every matched schedule on every seed. It takes only 1,430 updates on average, although it changes the decay budget and often the type of learning trajectory.
+
+\paragraph{What does earlier arrival cost?}
+SGWD has mean $S(G)=9.0390$ versus 8.4387 for Time-Guided. The excesses in seed order are 0.7004, 0.2501, 0.5503, 0.4002 and 1.1006, averaging $+0.6003$. All three wins occur during enhanced decay. SGWD can reach the transition sooner by update count while already having applied more shrinkage.
+
+Figure~\ref{fig:decay} compares the first logged points with $S\geq s$ for $s=2,4,\ldots,20$. The earliest point wins ties on a zero-decay plateau. There is no interpolation. Overshoot is at most 0.09955. At target 10 the mean observed values are 10.0595 and 10.0495, with validation accuracies 71.28\% and 82.44\% for SGWD and Time respectively. Seed 14 illustrates the reversal. At virtually identical $S=10.0495$, SGWD is at update 8,750 with 45.30\% accuracy and Time at 10,050 with 99.09\%. SGWD still reaches $G$ 750 updates sooner. Thus neither the arrival comparison nor the matched targets support better cumulative regularization efficiency.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/timing.pdf}
+\caption{Two losses to the clock. A shows actual WD values in seed 13. B and C show validation accuracy in different time windows. The solid line denotes SGWD and the dashed line Time-Guided. Green shading marks SGWD's enhanced decay and gray marks its pause. In seed 13 the lead reverses during the pause.}
+\label{fig:time}
+\end{figure*}
+
+\paragraph{Two ways to lose.}
+In seed 11 the clock fires at 250 and SGWD at 500. Each takes 1,350 more updates to reach $G$. Waiting consumes the entire difference (Figure~\ref{fig:time}). This is a fast trajectory without a low validation plateau.
+
+In seed 13 SGWD fires at 8,800. At 10,800 it leads 44.72\% to 15.86\%. Over the following 2,000 updates, readout concentration moves only from 64.03\% to 65.17\%. By 12,800 SGWD reaches 47.84\% while Time reaches 79.58\%. SGWD ultimately trails Time by 400 and WD 1 by 200 updates. This is a loss of relative progress before arrival. The design has no separate intervention isolating the pause, so it cannot establish that the pause caused the reversal.
+
+\section{Can the Signal Forecast Generalization?}
+This supplementary analysis was designed after the paired results were known. The forecast rules, source hashes and fitted values were frozen before scoring the held-out seeds. The analysis is exploratory even though only development data determine the estimates.
+
+For each constant WD separately, the clock predicts the mean $G$ of seeds 0--2 at initialization. A signal observed at its third qualifying sample predicts that time plus the mean positive lead to $G$ in development. The two spectral predictors use $q$ alone at 30\% or 40\%. The norm predictor uses the training gate described earlier. The target is the sustained first point, 100 updates before online confirmation. A missing, uncalibrated or non-early signal gives no valid event forecast. All signals occur strictly before $G$ in all ten evaluation runs, with no such exclusions.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+WD / decision & Clock & 30\% & 40\% & Norm\\
+\midrule
+1 / own time &3060&1690&1077&1800\\
+1 / 2100 &3060&2367&2333&2360\\
+1 / 4200 &2775&2696&2775&2775\\
+\midrule
+5 / own time &453&390&460&453\\
+5 / 250 &453&390&283&453\\
+5 / 500 &313&388&629&313\\
+\bottomrule
+\end{tabular}
+\caption{Mean absolute error in updates, rounded. Own time uses each signal when confirmed. Common decisions fall back to the clock if the signal is unavailable. The later decision in each block has four eligible seeds, all other rows five.}
+\label{tab:pred}
+\end{table}
+
+At WD 1 the 40\% predictor cuts mean absolute error from 3,060 to 1,077 updates (Table~\ref{tab:pred}). Mean lead falls from 8,980 at initialization to 5,280 at 30\%, 3,410 at 40\% and 3,870 for the norm. The 40\% estimate is early in all five cases. At WD 5 the corresponding leads are 1,430, 960, 810 and 1,080. The 40\% rule now has slightly greater error than the clock. For seed 12 it confirms at 350 but $G$ is 2,000.
+
+To equalize decision time, I use one and two thirds of the earliest development $G$ per WD, rounded down to the sampling grid. Each method sees only the prefix, falls back to the clock if necessary and predicts no earlier than the decision. Errors are compared on the same runs with decision time strictly before $G$. This eligibility rule is retrospective. Seed 11 is excluded at the second decision in both blocks.
+
+At both early decisions, seed 11 alone supplies the 40\% signal. At 4,200 with WD 1 all four eligible runs fall back to the clock for 40\% and norm. Even using the nearest development run by current continuous power or norm gives identical mean absolute errors of 1,925 there. At 500 with WD 5 the 40\% rule increases the error. These comparisons leave weak evidence for information specific to a spectral threshold at a fixed decision time.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/mechanism.pdf}
+\caption{SGWD trajectories across all five confirmation seeds, sampled every 1,000 updates. A shows mean parameter $\ell_2$ norm and the seed range. B shows mean shares of non-DC power. C shows mean validation $R^2$ for a cosine template fitted on training logits, with a shuffled-label control. Frequencies are chosen separately at each checkpoint.}
+\label{fig:mech}
+\end{figure*}
+
+\section{What Do the Frequencies Explain?}
+For residue class $c$, I center the 113 residue logits per input and approximate them by
+\[
+ \widehat z_c(a,b)=\sum_{k\in K}\alpha_k
+ \cos\!\left(\frac{2\pi k(a+b-c)}{113}\right).
+\]
+Each frequency has one coefficient shared across examples. I fit these by least squares on training logits, then evaluate $1-\lVert z-\widehat z\rVert^2/\lVert z\rVert^2$ on centered validation logits. The fit uses known sums. Shuffling them tests alignment.
+
+Figure~\ref{fig:mech} shows the growth of concentration alongside structure in the outputs. At update 4,000 mean SGWD embedding and readout shares are 35.19\% and 43.02\%. They reach 95.49\% and 98.85\% at the end, while mean norm falls from 47.75 to 30.65. Validation $R^2$ rises from 0.225 to 0.946. The shuffled template ends at $-0.957$, worse than predicting zero centered logits. In contrast, the three WD 0 runs end with mean norm 73.96 and readout concentration 14.49\%.
+
+\paragraph{Output interventions.}
+I Fourier-transform the final validation logits over residue classes. I either keep the five readout-selected frequencies plus DC, remove those frequencies, or remove five sampled from the remainder, averaging 20 draws per model. The equals logit stays unchanged. For SGWD the respective mean accuracies are 99.987\%, 2.202\% and 100\%. The difference indicates a functional role for the selected output components. Random deletions match frequency count but typically remove less power.
+
+Different initializations choose different combinations. For example, SGWD seed 10 ends with $(14,52,30,42,43)$ in descending power order, whereas seed 13 uses $(24,38,9,7,13)$. Restricting the WD 5 model in seed 11 to its top five leaves only 84.47\% accuracy. Deleting five from Time in seed 12 still leaves 14.20\%. A five-frequency description can miss useful structure. Output projection also leaves the roles of individual heads, residual paths and MLP units unresolved. Multiple algorithms can exploit periodicity on modular addition \citep{zhong}.
+
+\section{Final Evaluation and Reproducibility}
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Policy & Mean \% & Min.\ \% & Mean CE\\
+\midrule
+Constant-1 &100&100&$9.0320\times 10^{-5}$\\
+Constant-5 &100&100&$1.8395\times 10^{-6}$\\
+Time-Guided &99.9843&99.9217&$5.0076\times 10^{-4}$\\
+Norm-Guided &100&100&$5.0873\times 10^{-6}$\\
+SGWD &100&100&$6.8079\times 10^{-6}$\\
+\bottomrule
+\end{tabular}
+\caption{Final test accuracy and cross-entropy in nats at update 20,000. Each policy contributes five models evaluated on the same 2,553 held-out pairs.}
+\label{tab:test}
+\end{table}
+
+Before testing, I locked the conclusions, code, data, protocol and all 25 models. Each had one CPU pass. All achieve 100\% final validation accuracy. On test, 24 are perfect and Time-Guided seed 12 gets 2,551 correct (Table~\ref{tab:test}). Its cross-entropy rises from 0.0005463 to 0.002501. Saved logits permit rescoring. Only validation determines arrival times.
+
+\paragraph{Compute.}
+The 61 runs comprise 15 fixed-decay runs including the six baselines, nine coverage runs, 12 clock runs and 25 confirmations. On one 8\,GB RTX 4060 Laptop GPU, 1,220,000 updates consumed 4,672,600,000 training examples counting repetitions. Training loops totaled 5,727.66 seconds. The 125.92 seconds of separately measured diagnostics in the 37 scheduling-study runs are included. Earlier diagnostics were not timed separately. Peak PyTorch allocated and reserved memory were 131.64 and 158\,MiB. Reaching $G$ earlier did not shorten the fixed training budget.
+
+\paragraph{Pairing audit.}
+Regenerating initial parameters on another PyTorch build produced different byte hashes. Changing CPU dispatch locally also changes hashes, but does not establish the original cause. Reading the 37 saved initial states directly recovers all archived parameter hashes and eight distinct initializations. All 68 within-seed pairs match tensor by tensor and have identical logged model metrics and spectra before their schedules diverge.
+
+\section{Discussion and Conclusion}
+Waiting can place strong shrinkage closer to the transition, but it can also miss a fast run or leave a slow one with a long pause. Increasing the decay budget has a much larger effect here than moving the pulse.
+
+The comparison covers one task, one architecture, one split, four clock candidates and only five paired confirmation seeds. A 50-update grid can miss short reversals. The shrinkage comparison matches recorded targets approximately, while the prediction comparison depends on the available horizon. These limits preclude a general claim that spectral feedback has unique causal value. Within this design, SGWD yields a small average speed gain over a tuned clock, consumes more decay by arrival in every pair and falls well short of constant WD 5 on speed.
+
+\section{Contribution and Tool Disclosure}
+Sheng Tao defined the research questions, controls, evaluation constraints and stopping rules. OpenAI Codex assisted with implementation, execution, analysis and writing, ChatGPT with independent archive review, and the public code of \citet{nanda} served as a methodological reference.
+
+\bibliography{references}
+\end{document}

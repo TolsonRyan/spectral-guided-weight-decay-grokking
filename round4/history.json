@@ -1,0 +1,31 @@
+{
+  "checked": {
+    "round2/freeze.json": {
+      "sha": "1910a3770a1abcb10bc681514b764c6b2c616b1bac041426d58bc5cfdb5909e1",
+      "entries": 196
+    },
+    "round3/historical.json": {
+      "sha": "f326c7d1f7137511a0d8f10871dee0e5968ce8134f2ee6ea70524b1431963a8b",
+      "entries": 713
+    },
+    "round3/development_lock.json": {
+      "sha": "b9cd502b2f920a987ea4a6e5d4bd9c6fee2092fd3a40cf9d2bc122db1b6b29b9",
+      "entries": 13
+    },
+    "round3/confirmation_lock.json": {
+      "sha": "2b5d9a91351cea2c0e25b06c0aa392b9de1d5a4fe50042563ce893c3fb66927a",
+      "entries": 124
+    },
+    "round3/REVIEW_MANIFEST.json": {
+      "sha": "fd201c238f395926cda1307603e4a0634b401c315bd7948008d9fa69aa7d4b3f",
+      "entries": 353
+    }
+  },
+  "archives": {
+    "ROUND1_REVIEW.zip": "f58b7966eac54c4ee85206c21eb5dd6e3f971a931c3267996593563364c0309a",
+    "ROUND2_REVIEW.zip": "39c4737b7a8419af3b41903901921f2fe3009baead41c835e1554c780f0c93dc",
+    "round3/ROUND3_REVIEW.zip": "ddff644dcf7c48fa3275945b0633216a108d5b87df6bf22df566fa9bec4aa8dc"
+  },
+  "verified_final_states": 61,
+  "checkpoint_inventory": 1281
+}

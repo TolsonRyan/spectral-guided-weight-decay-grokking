@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+build/
+replays/
+*.aux
+*.bbl
+*.blg
+*.log
+.DS_Store
+round4/cache/
